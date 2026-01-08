@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפת תל אביב</title>
+
+    <!-- Google Fonts: Modern Tech -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Heebo:wght@300;400;500&family=Rubik:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Mapbox GL JS CSS -->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar (Right) -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <h1>תל אביב-יפו</h1>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="חפש מבנה או כתובת...">
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div class="controls">
+                <!-- Preservation Layers -->
+                <h3>שימור ברוטליזם</h3>
+                <div class="layer-toggle active" data-layer="brutalist-120">
+                    <i class="fa-solid fa-star" style="color: #ffd700;"></i>
+                    <span>רשימת ה-120</span>
+                    <label class="switch"><input type="checkbox" checked id="toggle-120"><span
+                            class="slider"></span></label>
+                </div>
+                <div class="layer-toggle active" data-layer="brutalist-all">
+                    <i class="fa-solid fa-building-shield"></i>
+                    <span>כל המבנים לשימור</span>
+                    <label class="switch"><input type="checkbox" checked id="toggle-all-buildings"><span
+                            class="slider"></span></label>
+                </div>
+
+                <!-- Dashboard Toggle -->
+                <div class="layer-toggle interaction-btn" id="btn-dashboard" onclick="toggleDashboard()">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>דשבורד נתונים</span>
+                </div>
+
+                <h3>תכנון ובניה</h3>
+                <!-- Blocks/Parcels -->
+                <div class="layer-toggle" data-layer="blocks">
+                    <i class="fa-solid fa-shapes"></i>
+                    <span>גושים (525)</span>
+                    <label class="switch"><input type="checkbox" id="toggle-blocks"><span class="slider"></span></label>
+                </div>
+                <div class="layer-toggle" data-layer="parcels">
+                    <i class="fa-solid fa-vector-square"></i>
+                    <span>חלקות (524)</span>
+                    <label class="switch"><input type="checkbox" id="toggle-parcels"><span
+                            class="slider"></span></label>
+                </div>
+                <div class="layer-toggle" data-layer="subquarters">
+                    <i class="fa-solid fa-map-location"></i>
+                    <span>תת-רובעים</span>
+                    <label class="switch"><input type="checkbox" id="toggle-subquarters"><span
+                            class="slider"></span></label>
+                </div>
+                <div class="layer-toggle" data-layer="whitecity">
+                    <i class="fa-solid fa-archway"></i>
+                    <span>העיר הלבנה</span>
+                    <label class="switch"><input type="checkbox" id="toggle-whitecity"><span
+                            class="slider"></span></label>
+                </div>
+
+                <h3>יעודי קרקע (Land Use)</h3>
+                <div class="layer-toggle" data-layer="landuse-main">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>יעודי קרקע ראשיים</span>
+                    <label class="switch"><input type="checkbox" id="toggle-landuse-main"><span
+                            class="slider"></span></label>
+                </div>
+                <div class="layer-toggle" data-layer="cityplans">
+                    <i class="fa-solid fa-scroll"></i>
+                    <span>תב"ע (528)</span>
+                    <label class="switch"><input type="checkbox" id="toggle-cityplans"><span
+                            class="slider"></span></label>
+                </div>
+                <div class="layer-toggle" data-layer="preservation">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>שימור (682)</span>
+                    <label class="switch"><input type="checkbox" id="toggle-preservation"><span
+                            class="slider"></span></label>
+                </div>
+            </div>
+
+            <!-- Lighting -->
+            <div class="controls-section">
+                <h2>תאורה</h2>
+                <div class="lighting-controls">
+                    <button class="light-btn" onclick="setLight('day')"><i class="fa-solid fa-sun"></i></button>
+                    <button class="light-btn" onclick="setLight('dusk')"><i class="fa-solid fa-cloud-sun"></i></button>
+                    <button class="light-btn" onclick="setLight('dawn')"><i
+                            class="fa-solid fa-cloud-sun-rain"></i></button>
+                    <button class="light-btn active" onclick="setLight('night')"><i
+                            class="fa-solid fa-moon"></i></button>
+                </div>
+            </div>
+
+            <!-- Summary Panel -->
+            <div class="stats-panel">
+                <h2>סיכום נתונים</h2>
+                <div class="stat-card">
+                    <span class="stat-value" id="count-visible">0</span>
+                    <span class="stat-label">מבנים מוצגים</span>
+                </div>
+                <div class="stat-card" style="margin-top: 10px;">
+                    <span class="stat-value" id="count-120" style="color: #ffd700;">0</span>
+                    <span class="stat-label">מתוך ה-120</span>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <span id="connection-status"><i class="fa-solid fa-circle-notch fa-spin"></i> מתחבר...</span>
+            </div>
+        </aside>
+
+        <!-- Map -->
+        <div id="map"></div>
+
+        <!-- Left Toolbar (Map Controls) -->
+        <div class="left-toolbar">
+            <button onclick="zoomIn()" class="tool-btn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+            <button onclick="zoomOut()" class="tool-btn" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+            <div style="height: 10px;"></div>
+            <button onclick="toggle3D()" class="tool-btn" title="2D/3D"><i class="fa-solid fa-cube"></i></button>
+            <button onclick="toggleClustering()" class="tool-btn" id="btn-cluster" title="Cluster Analysis"><i
+                    class="fa-solid fa-circle-nodes"></i></button>
+            <div class="cluster-controls" id="cluster-controls">
+                <label>מרחק (מטרים): <span id="k-value">100</span></label>
+                <input type="range" id="k-slider" min="50" max="1000" value="100" step="50"
+                    oninput="updateK(this.value)">
+            </div>
+            <button onclick="toggleLabels()" class="tool-btn" id="btn-labels" title="Toggle Labels"><i
+                    class="fa-solid fa-font"></i></button>
+        </div>
+
+    </div>
+
+    <!-- Mapbox GL JS -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.js"></script>
+    <!-- Dashboard Panel -->
+    <div id="dashboard-panel" class="dashboard-panel">
+        <div class="dashboard-content">
+            <div class="dashboard-header">
+                <h2><i class="fa-solid fa-chart-line"></i> לוח מחוונים</h2>
+                <button class="close-dashboard" onclick="toggleDashboard()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" id="dash-total">0</div>
+                    <div class="stat-label">סה"כ מבנים</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dash-120">0</div>
+                    <div class="stat-label">רשימת ה-120</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dash-avg-year">-</div>
+                    <div class="stat-label">שנה ממוצעת</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-container">
+                <h3>שנות בנייה</h3>
+                <canvas id="chart-years"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>שימוש</h3>
+                <canvas id="chart-usage"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>סוג שימור</h3>
+                <canvas id="chart-preservation"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="buildings_data.js"></script>
+    <script src="main.js?v=20"></script>
+</body>
+
+</html>
